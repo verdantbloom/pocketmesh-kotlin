@@ -1,0 +1,9 @@
+{
+  "name": "pocketmesh-gltf-check",
+  "private": true,
+  "type": "module",
+  "license": "0BSD",
+  "dependencies": {
+    "gltf-validator": "2.0.0-dev.3.10"
+  }
+}
