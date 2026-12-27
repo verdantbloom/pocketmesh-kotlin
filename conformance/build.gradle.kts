@@ -21,3 +21,6 @@ tasks.register<JavaExec>("tool") {
     mainClass.set("bar.verdantbloom.mesh.conformance.ToolKt")
     workingDir = rootProject.projectDir
 }
+
+// The GLB files belong to the result, so that a test result from the build cache brings them along.
+tasks.test { outputs.dir(layout.buildDirectory.dir("glb")) }
