@@ -16,6 +16,16 @@ data class EditorState(
 
     /** The stored mesh of the selected object. */
     val mesh get() = document.meshOf(activeObject)
+
+    /** World positions of the selected vertices, or of the selected object's own point in Object Mode. */
+    fun selectedPoints(): List<Vec3> {
+        val o = activeObject ?: return emptyList()
+        val transform = document.worldTransforms.getValue(o.id)
+        if (!editing) return listOf(transform.move)
+        val mesh = mesh ?: return emptyList()
+        val on = selection.vertices(mesh)
+        return on.indices.filter { on[it] }.map { transform.point(mesh.positions.point(it)) }
+    }
 }
 
 /** Which way a drag moves the selection. */
@@ -90,16 +100,6 @@ class Editor(document: Document = Document.default(), private val maxHistoryByte
     fun selectAll(on: Boolean) {
         val mesh = state.mesh ?: return
         select(state.copy(selection = if (on) Selection.all(mesh, state.selection.mode) else Selection(state.selection.mode)))
-    }
-
-    /** World positions of the selected vertices, or of the selected object's own point in Object Mode. */
-    fun selectedPoints(): List<Vec3> {
-        val o = state.activeObject ?: return emptyList()
-        val transform = state.document.worldTransforms.getValue(o.id)
-        if (!state.editing) return listOf(transform.move)
-        val mesh = state.mesh ?: return emptyList()
-        val on = state.selection.vertices(mesh)
-        return on.indices.filter { on[it] }.map { transform.point(mesh.positions.point(it)) }
     }
 
     /** Starts moving the selected elements, or the selected object in Object Mode. */

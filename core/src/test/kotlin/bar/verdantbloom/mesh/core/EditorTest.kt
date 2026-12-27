@@ -135,7 +135,7 @@ class EditorTest {
         assertEquals(Vec3(0.0, 0.0, -1.0), drag.axis!! + Vec3.ZERO)
         drag.update(drag.axis * 2.0)
         assertEquals(1.0, e.state.mesh!!.positions[2])
-        assertEquals(-2.0, e.selectedPoints()[0].z)
+        assertEquals(-2.0, e.state.selectedPoints()[0].z)
     }
 
     @Test fun editingKeepsUnknownKeys() {

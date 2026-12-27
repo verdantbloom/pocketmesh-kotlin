@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">pocketmesh</string>
+    <string name="object_mode">Object</string>
+    <string name="edit_mode">Edit</string>
+    <string name="undo">Undo</string>
+    <string name="redo">Redo</string>
+    <string name="menu">Menu</string>
+    <string name="new_document">New</string>
+    <string name="open">Open…</string>
+    <string name="save">Save as…</string>
+    <string name="export_glb">Export GLB…</string>
+    <string name="licences">Licences</string>
+    <string name="close">Close</string>
+    <string name="dismiss">Dismiss</string>
+    <string name="vertex">Vertex</string>
+    <string name="edge">Edge</string>
+    <string name="face">Face</string>
+    <string name="all">All</string>
+    <string name="none">None</string>
+    <string name="add">Add</string>
+    <string name="orbit">Orbit</string>
+    <string name="move">Move</string>
+    <string name="extrude">Extrude</string>
+    <string name="fit">Fit</string>
+    <string name="normal">Normal</string>
+    <string name="free">Free</string>
+    <string name="working">Working…</string>
+    <string name="counts">%1$s vertices · %2$s edges · %3$s faces</string>
+    <string name="selected">%1$s selected</string>
+    <string name="centre">Centre X %1$s\u0020\u0020Y %2$s\u0020\u0020Z %3$s mm</string>
+    <string name="moved">Moved X %1$s\u0020\u0020Y %2$s\u0020\u0020Z %3$s mm</string>
+    <string name="saved">Saved</string>
+    <string name="exported">Exported %1$d triangles</string>
+    <string name="write_failed">The file could not be saved: %1$s</string>
+    <string name="open_failed">The file could not be read: %1$s</string>
+    <string name="too_large">The file could not be read: it is larger than 32 MB</string>
+    <string name="not_enough_memory">This needs more memory than the app has</string>
+    <string name="last_work_lost">Your last work could not be read back, so this is a new document. %1$s</string>
+    <string name="view_description">3D view. Tap to select. Drag to orbit or to use the chosen tool, use two fingers to pan and zoom, double tap to fit.</string>
+</resources>
