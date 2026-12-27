@@ -240,6 +240,10 @@ All view and tool state survives rotation and process death (saved state plus au
 | pocketcad CAD `.json` | M4, booleans M5 | never | | One-way snapshot, SHARED.md section 8 |
 
 Files are opened and saved through the Storage Access Framework, so the app needs no storage permission.
+`INTERNET` is its only permission. It is used only by the feedback form, which sends a message, and a picture of the
+app's own window if the user leaves it ticked, to become a public GitHub issue. The form says so beside Send, and
+nothing is sent before Send is tapped. Document contents, file names and device identifiers are never included.
+Cleartext traffic is blocked, and reports waiting for a connection are left out of backups.
 All parsers live in `:core` and take streams, so they are fuzzed and tested on the JVM.
 
 ## 9. Performance targets

@@ -31,6 +31,7 @@ android {
 }
 
 dependencies {
+    implementation(project(":feedback"))
     implementation(project(":core"))
     implementation(platform(libs.compose.bom))
     implementation(libs.compose.material3)

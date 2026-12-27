@@ -51,6 +51,8 @@ data class UiState(
     val fit: Fit? = null,
     val busy: Boolean = true,
     val error: String? = null,
+    /** For feedback: [error] without what the system said about a file, which can hold its name. */
+    val errorToReport: String? = null,
     val notice: String? = null,
 ) {
     class Fit(val bounds: Bounds)
@@ -93,6 +95,7 @@ class EditorViewModel(app: Application) : AndroidViewModel(app), TouchTarget {
         }
         viewModelScope.launch {
             var problem: String? = null
+            var toReport: String? = null
             val document = withContext(worker) {
                 try {
                     if (autosave.exists()) DocumentReader.read(autosave.readText()) else null
@@ -100,12 +103,13 @@ class EditorViewModel(app: Application) : AndroidViewModel(app), TouchTarget {
                     // Kept aside, so that the next autosave does not overwrite it.
                     autosave.renameTo(File(autosave.path + ".unreadable"))
                     problem = text(R.string.last_work_lost, e.message.orEmpty())
+                    toReport = if (e is MeshException) problem else text(R.string.last_work_lost, e.javaClass.simpleName)
                     null
                 }
             }
             if (document != null) editor = Editor(document, historyBytes)
             saved = document
-            _ui.update { it.copy(busy = false, error = problem) }
+            _ui.update { it.copy(busy = false, error = problem, errorToReport = toReport) }
             refresh()
             fitAll()
         }
@@ -292,6 +296,7 @@ class EditorViewModel(app: Application) : AndroidViewModel(app), TouchTarget {
     }
 
     private inline fun guarded(failure: Int = R.string.write_failed, block: () -> Unit) {
+        var toReport: String? = null
         val problem = try {
             block()
             return
@@ -300,13 +305,15 @@ class EditorViewModel(app: Application) : AndroidViewModel(app), TouchTarget {
         } catch (e: EditException) {
             e.message
         } catch (e: IOException) {
+            toReport = text(failure, e.javaClass.simpleName)
             text(failure, e.message.orEmpty())
         } catch (e: SecurityException) {
+            toReport = text(failure, e.javaClass.simpleName)
             text(failure, e.message.orEmpty())
         } catch (e: OutOfMemoryError) {
             text(R.string.not_enough_memory)
         }
-        _ui.update { it.copy(error = problem) }
+        _ui.update { it.copy(error = problem, errorToReport = toReport) }
     }
 
     private fun notice(message: String?) = _ui.update { it.copy(notice = message) }

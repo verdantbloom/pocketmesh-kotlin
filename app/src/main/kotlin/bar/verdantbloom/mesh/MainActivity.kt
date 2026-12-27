@@ -2,6 +2,7 @@ package bar.verdantbloom.mesh
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -49,6 +50,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.compose.LifecycleResumeEffect
@@ -76,20 +78,22 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-private fun EditorScreen(model: EditorViewModel = viewModel()) {
+private fun EditorScreen(model: EditorViewModel = viewModel(), feedback: FeedbackViewModel = viewModel()) {
+    val window = LocalActivity.current?.window
     val ui by model.ui.collectAsStateWithLifecycle()
     LifecycleStartEffect(model) { onStopOrDispose { model.saveNow() } }
     Box(Modifier.fillMaxSize()) {
         Viewport(model, ui)
         Column(Modifier.fillMaxSize().safeDrawingPadding().padding(8.dp), Arrangement.SpaceBetween) {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                TopBar(model, ui)
+                TopBar(model, ui, onFeedback = { window?.let { feedback.open(it, feedbackState(ui)) } })
                 ui.error?.let { Banner(it, isError = true, onDismiss = model::dismiss) }
                 ui.notice?.let { Banner(it, isError = false, onDismiss = model::dismiss) }
             }
             ToolStrip(model, ui)
         }
     }
+    Feedback(feedback)
 }
 
 @Composable
@@ -129,7 +133,7 @@ private fun Choice(text: Int, selected: Boolean, onClick: () -> Unit) =
     FilterChip(selected = selected, onClick = onClick, label = { Text(stringResource(text)) })
 
 @Composable
-private fun TopBar(model: EditorViewModel, ui: UiState) {
+private fun TopBar(model: EditorViewModel, ui: UiState, onFeedback: () -> Unit) {
     val editing = ui.editor.editing
     Surface(Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.large, tonalElevation = 3.dp) {
         Column(Modifier.padding(vertical = 4.dp)) {
@@ -147,7 +151,7 @@ private fun TopBar(model: EditorViewModel, ui: UiState) {
                 Row {
                     TextButton(model::undo, enabled = ui.canUndo) { Text(stringResource(R.string.undo)) }
                     TextButton(model::redo, enabled = ui.canRedo) { Text(stringResource(R.string.redo)) }
-                    FileMenu(model, ui)
+                    FileMenu(model, ui, onFeedback)
                 }
             }
             if (editing) {
@@ -175,12 +179,14 @@ private fun Status(ui: UiState) {
     @Composable fun place(text: Int, p: Vec3) = stringResource(text, number.format(p.x + 0.0), number.format(p.y + 0.0), number.format(p.z + 0.0))
     val state = ui.editor
     val mesh = state.mesh
+    val small = MaterialTheme.typography.bodySmall
     val lines = buildList {
         if (mesh != null) {
-            val counts = stringResource(
-                R.string.counts, number.format(mesh.vertexCount), number.format(mesh.topology.edgeCount), number.format(mesh.faceCount),
+            add(
+                stringResource(
+                    R.string.counts, number.format(mesh.vertexCount), number.format(mesh.topology.edgeCount), number.format(mesh.faceCount),
+                ),
             )
-            add(if (state.editing) counts else "${state.activeObject!!.label}: $counts")
         }
         val points = remember(state) { state.selectedPoints() }
         if (points.isNotEmpty()) {
@@ -192,7 +198,12 @@ private fun Status(ui: UiState) {
         }
     }
     if (lines.isNotEmpty()) {
-        Text(lines.joinToString("\n"), Modifier.padding(horizontal = 16.dp, vertical = 4.dp), style = MaterialTheme.typography.bodySmall)
+        Column(Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) {
+            if (mesh != null && !state.editing) {
+                Text(state.activeObject!!.label, Modifier.hiddenInPicture(), maxLines = 1, overflow = TextOverflow.Ellipsis, style = small)
+            }
+            Text(lines.joinToString("\n"), style = small)
+        }
     }
 }
 
@@ -224,7 +235,7 @@ private fun ToolStrip(model: EditorViewModel, ui: UiState) {
 }
 
 @Composable
-private fun FileMenu(model: EditorViewModel, ui: UiState) {
+private fun FileMenu(model: EditorViewModel, ui: UiState, onFeedback: () -> Unit) {
     val open = rememberLauncherForActivityResult(OpenDocument()) { it?.let(model::openFile) }
     val save = rememberLauncherForActivityResult(CreateDocument("application/octet-stream")) { it?.let(model::saveFile) }
     val export = rememberLauncherForActivityResult(CreateDocument("model/gltf-binary")) { it?.let(model::exportGlb) }
@@ -246,6 +257,7 @@ private fun FileMenu(model: EditorViewModel, ui: UiState) {
             item(R.string.open) { open.launch(arrayOf("*/*")) }
             item(R.string.save) { save.launch("$name.pmesh") }
             item(R.string.export_glb) { export.launch("$name.glb") }
+            item(R.string.feedback, onFeedback)
             item(R.string.licences) { licences = true }
         }
     }
@@ -260,7 +272,7 @@ private fun Banner(message: String, isError: Boolean, onDismiss: () -> Unit) {
     val scheme = MaterialTheme.colorScheme
     Card(colors = CardDefaults.cardColors(containerColor = if (isError) scheme.errorContainer else scheme.secondaryContainer)) {
         Row(Modifier.padding(start = 16.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(message, Modifier.weight(1f).padding(vertical = 12.dp), style = MaterialTheme.typography.bodyMedium)
+            Text(message, Modifier.weight(1f).padding(vertical = 12.dp).hiddenInPicture(), style = MaterialTheme.typography.bodyMedium)
             TextButton(onClick = onDismiss) { Text(stringResource(R.string.dismiss)) }
         }
     }

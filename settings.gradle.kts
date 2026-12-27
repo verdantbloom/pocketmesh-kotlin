@@ -13,4 +13,4 @@ dependencyResolutionManagement {
     }
 }
 rootProject.name = "pocketmesh-kotlin"
-include(":core", ":conformance", ":app")
+include(":core", ":feedback", ":conformance", ":app")

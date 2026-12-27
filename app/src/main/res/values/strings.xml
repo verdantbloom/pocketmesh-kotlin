@@ -38,4 +38,27 @@
     <string name="not_enough_memory">This needs more memory than the app has</string>
     <string name="last_work_lost">Your last work could not be read back, so this is a new document. %1$s</string>
     <string name="view_description">3D view. Tap to select. Drag to orbit or to use the chosen tool, use two fingers to pan and zoom, double tap to fit.</string>
+    <string name="feedback">Feedback</string>
+    <string name="feedback_title">Tell us what you think</string>
+    <string name="feedback_hint">Type here, or just tap one below</string>
+    <string name="chip_bug">Bug</string>
+    <string name="chip_idea">Idea</string>
+    <string name="chip_love">Love it</string>
+    <string name="chip_confusing">Confusing</string>
+    <string name="chip_slow">Slow</string>
+    <string name="feedback_picture">Include a picture of the screen</string>
+    <string name="feedback_preview">The picture that will be sent</string>
+    <string name="feedback_no_picture">A picture of the screen could not be taken.</string>
+    <string name="feedback_also_sent">Also sent: the app and Android versions, the phone model and screen size, a few counts, and the error on screen if there is one. Your file is not sent.</string>
+    <string name="feedback_public">Your message and picture will be public on GitHub. Leave out anything private.</string>
+    <string name="cancel">Cancel</string>
+    <string name="feedback_send">Send</string>
+    <string name="feedback_sending">Sending…</string>
+    <string name="feedback_empty">Please type a few words, or tap one of the buttons above.</string>
+    <string name="feedback_refused">The feedback service did not accept this, so it was not sent.</string>
+    <string name="feedback_failed">Sorry, that could not be sent or saved. Please try again.</string>
+    <string name="feedback_sent_title">Thank you! Sent.</string>
+    <string name="feedback_sent">We read every message.</string>
+    <string name="feedback_saved_title">Thank you! Saved.</string>
+    <string name="feedback_saved">It could not be sent right now. It is saved on this phone and will be sent when you next open the app.</string>
 </resources>
